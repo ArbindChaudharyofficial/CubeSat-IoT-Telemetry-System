@@ -1,0 +1,37 @@
+# Build artifacts
+build/
+dist/
+*.bin
+*.elf
+*.hex
+*.map
+*.o
+
+# Arduino and PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# IDE configuration
+.vscode/
+.idea/
+*.code-workspace
+
+# Private credentials
+secrets.h
+arduino_secrets.h
+wifi_credentials.h
+.env
+.env.*
+!.env.example
+
+# Temporary and backup files
+*.tmp
+*.bak
+*.log
+*.zip
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
