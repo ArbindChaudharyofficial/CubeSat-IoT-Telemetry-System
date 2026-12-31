@@ -1,720 +1,102 @@
-\# 🛰️ CubeSat IoT Telemetry System
+# CubeSat IoT Telemetry System
 
+An ESP32 transmitter sends temperature, humidity, air sensor readings and obstacle alerts to a ground station over **433 MHz LoRa**. A second ESP32 serves a live dashboard over Wi-Fi, so a browser on the same network can display the readings without a cloud service.
 
+[System architecture](#system-architecture) · [Dashboard](#ground-station-dashboard) · [Firmware](#firmware) · [Pin mapping](#gpio-mapping) · [3D models](#enclosure-and-parts)
 
-\### Embedded Systems · Wireless Telemetry · Environmental Monitoring · Internet of Things
+| ESP32 transmitter · front | ESP32 transmitter · back | Ground station |
+|:---:|:---:|:---:|
+| ![Front of the CubeSat prototype](images/cubesat-prototype-transmitter-front.jpg) | ![Back of the CubeSat prototype](images/cubesat-prototype-transmitter-back.jpg) | ![ESP32 ground station and LoRa receiver](images/cubesat-prototype-receiver.jpg) |
 
+## System architecture
 
+![Signal path from the CubeSat sensors through two ESP32 boards and a LoRa link to the browser dashboard](hardware/circuit-diagrams/system-diagram.jpeg)
 
-!\[Platform](https://img.shields.io/badge/Platform-ESP32-00979D?style=for-the-badge)
+1. The transmitter reads a DHT11, the analog output of an MQ135 module and three infrared proximity sensors.
+2. It groups readings into text packets and sends them through an SX1278 radio. The extended sketch adds a third packet with position, pressure, temperature and motion data.
+3. The ground station parses the first two packet types, measures link quality and serves the dashboard. Only the ground station needs Wi-Fi.
 
-!\[LoRa](https://img.shields.io/badge/LoRa-433MHz-FF6F00?style=for-the-badge)
+## Ground station dashboard
 
-!\[Language](https://img.shields.io/badge/Language-C%2B%2B-00599C?style=for-the-badge)
+![IoT dashboard showing environmental telemetry, obstacle alerts and LoRa link quality](images/iot-dashboard.jpeg)
 
-!\[IoT](https://img.shields.io/badge/Technology-IoT-00A86B?style=for-the-badge)
+The dashboard shows temperature in °C and °F, relative humidity, heat index, left/right/front obstacle states, a packet counter and link quality. RSSI reports received signal strength. SNR compares the signal with background noise.
 
-!\[Status](https://img.shields.io/badge/Status-Prototype-orange?style=for-the-badge)
+**Reading the air sensor.** The transmitter reports the raw ADC value and voltage from the MQ135. Gas concentration and air quality index fields marked `-1` or `UNAVAILABLE` do not represent measured concentrations. Quantitative readings require appropriate sensors and calibration.
 
+## Firmware
 
+Use one transmitter sketch and the receiver sketch on separate boards.
 
-\---
-
-
-
-\## 📡 Project Overview
-
-
-
-The \*\*CubeSat IoT Telemetry System\*\* is an educational engineering prototype designed to explore satellite-inspired communication, embedded systems, environmental monitoring, wireless telemetry, and real-time IoT data visualization.
-
-
-
-The system integrates an ESP32-based transmitter, multiple environmental sensors, LoRa wireless communication, and a ground station receiver equipped with a web-based monitoring dashboard.
-
-
-
-The project demonstrates the integration of hardware, embedded firmware, wireless networking, web technologies, and custom 3D enclosure design into a unified telemetry platform.
-
-
-
-\## 🚀 Project Objectives
-
-
-
-\- Explore CubeSat-inspired telemetry architecture.
-
-\- Implement wireless communication using LoRa technology.
-
-\- Monitor environmental and proximity sensor parameters.
-
-\- Develop a real-time IoT monitoring dashboard.
-
-\- Integrate embedded hardware with web technologies.
-
-\- Design a modular and expandable telemetry platform.
-
-\- Explore custom 3D enclosure development.
-
-
-
-\---
-
-
-
-\## 📸 Project Gallery
-
-
-
-\### CubeSat Transmitter — Front View
-
-
-
-!\[CubeSat Transmitter Front](images/cubesat-prototype-transmitter-front.jpg)
-
-
-
-\### CubeSat Transmitter — Back View
-
-
-
-!\[CubeSat Transmitter Back](images/cubesat-prototype-transmitter-back.jpg)
-
-
-
-\### Ground Station Receiver
-
-
-
-!\[Ground Station Receiver](images/cubesat-prototype-receiver.jpg)
-
-
-
-\---
-
-
-
-\## ⚡ Key Features
-
-
-
-| Feature | Description |
-
-|---|---|
-
-| Wireless Telemetry | LoRa-based data communication |
-
-| Environmental Monitoring | Temperature and humidity sensing |
-
-| Air Quality Monitoring | MQ135 analog sensor measurements |
-
-| Obstacle Detection | Multiple IR proximity sensors |
-
-| Real-Time Dashboard | Web-based telemetry visualization |
-
-| Signal Monitoring | RSSI and SNR measurements |
-
-| Extended Telemetry | GPS, pressure and motion sensing firmware |
-
-| Modular Architecture | Independent transmitter and receiver modules |
-
-| 3D Enclosure | Custom STL enclosure models |
-
-| Expandability | Architecture designed for future sensor integration |
-
-
-
-\---
-
-
-
-\## 🏗️ System Architecture
-
-
-
-!\[System Architecture](hardware/circuit-diagrams/system-diagram.jpeg)
-
-
-
-The system is organized into four primary subsystems:
-
-
-
-\### 1. CubeSat Transmitter
-
-
-
-Responsible for sensor data acquisition, processing, telemetry packet generation, and wireless transmission.
-
-
-
-\### 2. LoRa Communication
-
-
-
-Provides wireless telemetry communication between the transmitter and the ground station receiver.
-
-
-
-\### 3. Ground Station Receiver
-
-
-
-Receives telemetry packets, processes sensor information, monitors signal quality, and provides data to the web dashboard.
-
-
-
-\### 4. IoT Monitoring Dashboard
-
-
-
-Displays received environmental parameters, obstacle detection information, and communication statistics through a web interface.
-
-
-
-The architecture diagram represents the firmware-defined design. Physical electrical connections require independent hardware verification.
-
-
-
-\---
-
-
-
-\## 🖥️ Real-Time IoT Dashboard
-
-
-
-!\[IoT Dashboard](images/iot-dashboard.jpeg)
-
-
-
-The dashboard provides a centralized interface for monitoring telemetry information received from the CubeSat transmitter.
-
-
-
-\### Dashboard Parameters
-
-
-
-\- Temperature in Celsius and Fahrenheit
-
-\- Relative humidity
-
-\- Heat index
-
-\- Analog air quality readings
-
-\- Sensor voltage
-
-\- IR proximity sensor status
-
-\- Obstacle detection alerts
-
-\- Received Signal Strength Indicator (RSSI)
-
-\- Signal-to-Noise Ratio (SNR)
-
-\- Telemetry packet counter
-
-
-
-The dashboard uses Wi-Fi and WebSocket communication for live data updates.
-
-
-
-\---
-
-
-
-\## 🔧 Hardware Components
-
-
-
-| Component | Model | Function |
-
+| Sketch | Role | Main dependencies |
 |---|---|---|
+| [Primary transmitter](firmware/cubesattransmitter/cubesattransmitter.ino) | Samples the DHT11, MQ135 and three IR inputs. Sends `PKT` and `PKT2`. | SPI, LoRa, DHT |
+| [Receiver and dashboard](firmware/cubesatreceiver/cubesatreceiver.ino) | Receives LoRa packets and hosts the dashboard. | SPI, LoRa, WiFi, WebServer, WebSocketsServer |
+| [Extended transmitter](firmware/cubesat_extended/cubesat_extended.ino) | Adds NEO-6M GPS, BMP280, MPU6050 and LM35 readings in `PKT3`. | Primary dependencies plus Wire, Adafruit BMP280, Adafruit MPU6050 and TinyGPSPlus |
 
-| Microcontroller | ESP32 | Data processing and communication |
+### Viewing the dashboard
 
-| Camera Module | ESP32-CAM OV2640 | Independent camera subsystem |
+1. Open the receiver sketch in Arduino IDE with ESP32 board support and the libraries listed above. Keep Wi-Fi credentials private when configuring the receiver locally.
+2. Open the receiver's Serial Monitor at **115200 baud**. Once Wi-Fi connects, the receiver prints its local IP address.
+3. On a device connected to the same network, open the printed HTTP address. The ESP32 serves the page on port **80** and sends live updates over WebSocket on port **81**.
+4. With the transmitter running, watch the packet counter change and compare the three IR states with the sensor positions.
 
-| LoRa Module | SX1278 | Wireless telemetry |
+## Radio link and packets
 
-| GPS Module | NEO-6M | Geographic positioning |
+Both sketches use the same LoRa settings at each end of the link.
 
-| Pressure Sensor | BMP280 | Atmospheric pressure sensing |
+| Radio | Frequency | Spreading factor | Bandwidth | Coding rate | Sync word |
+|---|---:|---:|---:|---:|---:|
+| SX1278 | 433 MHz | SF7 | 125 kHz | 4/5 | `0xF3` |
 
-| Motion Sensor | MPU6050 | Acceleration and angular velocity |
+Packets use comma-separated key-value pairs. The prefix identifies the packet type.
 
-| Temperature Sensor | LM35 | Analog temperature sensing |
+| Prefix | Payload | Receiver support |
+|---|---|---|
+| `PKT` | Packet number, temperature, humidity, heat index, IR states, obstacle alert, raw ADC value and voltage | Parsed |
+| `PKT2` | Additional gas fields with availability markers | Parsed |
+| `PKT3` | GPS coordinates and altitude, pressure, temperature, acceleration and angular velocity | Extended transmitter only. Dashboard support is planned. |
 
-| Gas Sensor | MQ135 | Analog air quality monitoring |
+## GPIO mapping
 
-| Humidity Sensor | DHT11 | Temperature and humidity |
+These values describe the ESP32 GPIO assignments in the sketches. The diagram illustrates data flow. For an individual build, compare the pin assignments with the board and module documentation.
 
-| Proximity Sensor | IR Sensor | Obstacle detection |
+| Board | Peripheral | Signal and ESP32 GPIO |
+|---|---|---|
+| Both | SX1278 SPI | SCK 18 · MISO 19 · MOSI 23 · CS 5 |
+| Both | SX1278 control | RESET 14 · DIO0 2 |
+| Transmitter | DHT11 | Data 4 |
+| Transmitter | MQ135 | Analog input 34 |
+| Transmitter | IR sensors | Left 25 · Right 26 · Front 27 · Active low |
+| Extended transmitter | BMP280 and MPU6050 | I²C SDA 21 · SCL 22 |
+| Extended transmitter | NEO-6M | UART2 RX 16 · TX 17 · 9600 baud |
+| Extended transmitter | LM35 | Analog input 35 |
 
-| Battery | 18650 Li-ion | Power subsystem |
+## Enclosure and parts
 
-| Charging Module | TP4056 | Battery charging subsystem |
-
-| Voltage Regulator | AMS1117 | Voltage regulation |
-
-| Solar Panel | 6V / 1A | Auxiliary power concept |
-
-| Antenna | 433 MHz | Radio communication |
-
-| Switch | SPST | Power control |
-
-| PCB | Prototype Board | Component integration |
-
-
-
-\### Bill of Materials
-
-
-
-!\[Bill of Materials](hardware/components/bill-of-materials.jpeg)
-
-
-
-\---
-
-
-
-\## 📶 LoRa Communication Configuration
-
-
-
-| Parameter | Configuration |
-
+| Project file | Contents |
 |---|---|
+| [Middle enclosure](3d-models/CubeSat%20middle.stl) | STL model of the middle section |
+| [Top enclosure](3d-models/CubeSat%20top.stl) | STL model of the top section |
+| [Bill of materials](hardware/components/bill-of-materials.jpeg) | Components, specifications and reference photographs |
 
-| Communication Module | SX1278 |
+The parts list includes the 18650 cell, TP4056 charging module, AMS1117 regulator and optional solar panel. The ESP32-CAM is a separate camera subsystem. Its firmware is outside the scope of this repository.
 
-| Operating Frequency | 433 MHz |
+## Development status
 
-| Spreading Factor | SF7 |
+**Hardware testing is complete for the prototype.** The repository includes the primary and extended transmitter sketches, the receiver with its web dashboard, the system diagram and two enclosure models.
 
-| Signal Bandwidth | 125 kHz |
+### Roadmap
 
-| Coding Rate | 4/5 |
+- [ ] Add receiver support for `PKT3` and display GPS, pressure and motion data.
+- [ ] Improve packet validation, Wi-Fi reconnection and timeout handling.
+- [ ] Calibrate sensors and document performance measurements.
+- [ ] Add historical logging and data export.
+- [ ] Explore camera integration and power management for firmware v3.0.
 
-| Sync Word | 0xF3 |
+## Author
 
-| Communication Interface | SPI |
+**[Arbind Chaudhary](https://github.com/ArbindChaudharyofficial)**  
+Diploma in Electronics Engineering · New Government Polytechnic, Patna, Bihar, India
 
-| Serial Baud Rate | 115200 |
-
-| Telemetry Format | Key-value packets |
-
-
-
-\### Telemetry Packet Architecture
-
-
-
-| Packet | Purpose |
-
-|---|---|
-
-| PKT | Primary environmental and proximity telemetry |
-
-| PKT2 | Additional air quality and sensor information |
-
-| PKT3 | Extended GPS, pressure and motion telemetry |
-
-
-
-PKT3 dashboard integration is planned for a future firmware release.
-
-
-
-\---
-
-
-
-\## 💻 Firmware Architecture
-
-
-
-The firmware is organized into three independent modules for modular development, maintainability, and future expansion.
-
-
-
-\### Transmitter Firmware
-
-
-
-Responsible for sensor data acquisition, processing, telemetry packet generation, and LoRa communication.
-
-
-
-\[View Transmitter Source Code](firmware/cubesattransmitter/cubesattransmitter.ino)
-
-
-
-\### Receiver Firmware
-
-
-
-Responsible for wireless packet reception, telemetry processing, signal monitoring, Wi-Fi communication, and real-time dashboard visualization.
-
-
-
-\[View Receiver Source Code](firmware/cubesatreceiver/cubesatreceiver.ino)
-
-
-
-\### Extended Transmitter Firmware
-
-
-
-Provides additional firmware capabilities for GPS positioning, atmospheric pressure, motion sensing, and analog temperature measurements.
-
-
-
-\[View Extended Firmware](firmware/cubesat\_extended/cubesat\_extended.ino)
-
-
-
-The transmitter firmware is designed to support the receiver communication protocol. Compilation and physical hardware validation are completed.
-
-
-
-\---
-
-
-
-\## 🧊 3D Enclosure Design
-
-
-
-The project includes custom STL models representing the CubeSat enclosure design.
-
-
-
-| Model | File |
-
-|---|---|
-
-| CubeSat Middle Section | \[View STL](3d-models/CubeSat%20middle.stl) |
-
-| CubeSat Top Section | \[View STL](3d-models/CubeSat%20top.stl) |
-
-
-
-These models are available for visualization, mechanical design exploration, and future enclosure development.
-
-
-
-\---
-
-
-
-\## 🛠️ Technologies \& Tools
-
-
-
-\### Embedded Systems
-
-
-
-!\[ESP32](https://img.shields.io/badge/ESP32-E7352C?style=for-the-badge\&logo=espressif\&logoColor=white)
-
-!\[Arduino](https://img.shields.io/badge/Arduino-00979D?style=for-the-badge\&logo=arduino\&logoColor=white)
-
-!\[C++](https://img.shields.io/badge/C%2B%2B-00599C?style=for-the-badge\&logo=cplusplus\&logoColor=white)
-
-
-
-\### Web Technologies
-
-
-
-!\[HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge\&logo=html5\&logoColor=white)
-
-!\[CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge\&logo=css3\&logoColor=white)
-
-!\[JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge\&logo=javascript\&logoColor=black)
-
-
-
-\### Communication Technologies
-
-
-
-\- LoRa
-
-\- Wi-Fi
-
-\- WebSocket
-
-\- SPI
-
-\- I2C
-
-\- UART
-
-\- Analog and Digital Sensor Interfaces
-
-
-
-\### Engineering \& Development
-
-
-
-\- Embedded firmware development
-
-\- Sensor integration
-
-\- Wireless communication
-
-\- IoT dashboard development
-
-\- Electronics prototyping
-
-\- 3D CAD modeling
-
-\- Git and GitHub
-
-
-
-\---
-
-
-
-\## 📂 Repository Structure
-
-
-
-```text
-
-CubeSat-IoT-Telemetry-System/
-
-│
-
-├── firmware/
-
-│   ├── cubesattransmitter/
-
-│   │   └── cubesattransmitter.ino
-
-│   ├── cubesatreceiver/
-
-│   │   └── cubesatreceiver.ino
-
-│   └── cubesat\_extended/
-
-│       └── cubesat\_extended.ino
-
-│
-
-├── hardware/
-
-│   ├── circuit-diagrams/
-
-│   │   └── system-diagram.jpeg
-
-│   └── components/
-
-│       └── bill-of-materials.jpeg
-
-│
-
-├── 3d-models/
-
-│   ├── CubeSat middle.stl
-
-│   └── CubeSat top.stl
-
-│
-
-├── images/
-
-│   ├── cubesat-prototype-receiver.jpg
-
-│   ├── cubesat-prototype-transmitter-back.jpg
-
-│   ├── cubesat-prototype-transmitter-front.jpg
-
-│   └── iot-dashboard.jpeg
-
-│
-
-└── README.md
-
-```
-
-
-
-\---
-
-
-
-\## 📋 Development Status
-
-
-
-| Module | Status |
-
-|---|---|
-
-| Physical Prototype | Developed |
-
-| Transmitter Firmware | Available |
-
-| Receiver Firmware | Available |
-
-| IoT Dashboard | Available |
-
-| Extended Sensor Firmware | Available |
-
-| Extended Dashboard Integration | Planned |
-
-| 3D Enclosure Models | Available |
-
-| Hardware Documentation | Available |
-
-| Firmware V3.0 | Planned |
-
-
-
-\---
-
-
-
-\## 🔍 Technical Considerations
-
-
-
-\- Hardware testing has been completed.
-
-\- GPIO assignments require verification against physical hardware.
-
-\- Accurate gas concentration measurements require suitable sensors and calibration.
-
-\- Unavailable gas measurements may currently be represented by -1.
-
-\- Extended telemetry requires additional receiver and dashboard integration.
-
-\- ESP32-CAM operates as a separate subsystem; its firmware is not included.
-
-\- The architecture diagram is intended for technical documentation rather than verified electrical assembly.
-
-
-
-\---
-
-
-
-\## 🔮 Future Development
-
-
-
-\- \[ ] Firmware V3.0
-
-\- \[ ] GPS dashboard integration
-
-\- \[ ] Atmospheric pressure visualization
-
-\- \[ ] Motion and orientation visualization
-
-\- \[ ] Improved sensor calibration
-
-\- \[ ] Advanced packet validation
-
-\- \[ ] Wi-Fi automatic reconnection
-
-\- \[ ] Historical telemetry logging
-
-\- \[ ] Data export functionality
-
-\- \[ ] Camera subsystem integration
-
-\- \[ ] Improved power management
-
-\- \[ ] Additional performance testing
-
-
-
-\---
-
-
-
-\## 🎓 Learning Outcomes
-
-
-
-This project explores practical engineering concepts across multiple technical domains:
-
-
-
-\- Embedded systems architecture
-
-\- Microcontroller programming
-
-\- Wireless data communication
-
-\- Sensor interfacing and integration
-
-\- Telemetry packet design
-
-\- Real-time web visualization
-
-\- Electronics prototyping
-
-\- Mechanical enclosure design
-
-\- Technical documentation
-
-\- System-level integration
-
-
-
-\---
-
-
-
-\## 👨‍💻 Author
-
-
-
-\### Arbind Chaudhary
-
-
-
-\*\*Electronics Engineering | Embedded Systems | IoT | Web Development\*\*
-
-
-
-Diploma in Electronics Engineering
-
-
-
-New Government Polytechnic, Patna, Bihar, India.
-
-
-
-\[!\[GitHub](https://img.shields.io/badge/GitHub-ArbindChaudharyOfficial-181717?style=for-the-badge\&logo=github)](https://github.com/ArbindChaudharyofficial)
-
-
-
-\---
-
-
-
-\## Disclaimer
-
-
-
-This project is an educational CubeSat-inspired engineering prototype intended for research, learning, and experimentation. It is not a flight-qualified satellite or a certified environmental monitoring system.
-
-
-
-\---
-
-
-
-\*\*Exploring the intersection of electronics, embedded intelligence, wireless communication, and connected technologies.\*\*
-
+This educational prototype explores satellite telemetry on the ground. It has no flight qualification or environmental monitoring certification.
